@@ -10,6 +10,12 @@ from frappe.utils import getdate
 
 
 def execute(filters=None):
+	# component_type is an India-localisation custom field. Non-India sites
+	# do not have this column and should return an empty report instead of
+	# querying a column that does not exist.
+	if not frappe.db.has_column("Salary Component", "component_type"):
+		return [], []
+
 	data = []
 	provident_fund_components = ["Provident Fund", "Additional Provident Fund", "Provident Fund Loan"]
 	if not frappe.db.exists("Salary Component", {"component_type": ["in", provident_fund_components]}):
