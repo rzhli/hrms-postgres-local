@@ -37,12 +37,6 @@ def get_columns(filters):
 
 
 def get_data(filters):
-	# component_type is an India-localisation custom field. Non-India sites
-	# do not have this column and should return an empty report instead of
-	# querying a column that does not exist.
-	if not frappe.db.has_column("Salary Component", "component_type"):
-		return []
-
 	data = []
 	SalarySlip = DocType("Salary Slip")
 	SalaryDetail = DocType("Salary Detail")
