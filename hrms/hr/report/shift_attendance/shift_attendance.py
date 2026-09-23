@@ -6,7 +6,6 @@ from datetime import timedelta
 import frappe
 from frappe import _
 from frappe.query_builder import Criterion
-from frappe.query_builder.functions import Max, Min
 from frappe.utils import cint, flt, format_datetime, format_duration
 
 from erpnext.accounts.utils import build_qb_match_conditions
@@ -224,19 +223,14 @@ def get_attendance_with_checkins(filters):
 		.inner_join(checkin)
 		.on(checkin.attendance == attendance.name)
 		.select(
-			# The base query groups by the Attendance primary key. PostgreSQL has no
-			# functional dependency from it to the joined tables' columns, so those
-			# must be aggregated instead of being selected bare. All checkins of one
-			# attendance belong to the same shift, so Min()/Max() are exact rather
-			# than arbitrary.
-			Min(checkin.shift_start).as_("shift_start"),
-			Min(checkin.shift_end).as_("shift_end"),
-			Min(checkin.shift_actual_start).as_("shift_actual_start"),
-			Min(checkin.shift_actual_end).as_("shift_actual_end"),
-			Max(shift_type.enable_late_entry_marking).as_("enable_late_entry_marking"),
-			Max(shift_type.late_entry_grace_period).as_("late_entry_grace_period"),
-			Max(shift_type.enable_early_exit_marking).as_("enable_early_exit_marking"),
-			Max(shift_type.early_exit_grace_period).as_("early_exit_grace_period"),
+			checkin.shift_start,
+			checkin.shift_end,
+			checkin.shift_actual_start,
+			checkin.shift_actual_end,
+			shift_type.enable_late_entry_marking,
+			shift_type.late_entry_grace_period,
+			shift_type.enable_early_exit_marking,
+			shift_type.early_exit_grace_period,
 		)
 	)
 	for field in filters:
