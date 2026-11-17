@@ -224,11 +224,9 @@ def get_attendance_with_checkins(filters):
 		.inner_join(checkin)
 		.on(checkin.attendance == attendance.name)
 		.select(
-			# The base query groups by the Attendance primary key. PostgreSQL has no
-			# functional dependency from it to the joined tables' columns, so those
-			# must be aggregated instead of being selected bare. All checkins of one
-			# attendance belong to the same shift, so Min()/Max() are exact rather
-			# than arbitrary.
+			# The base query groups by Attendance primary key; PostgreSQL requires
+			# joined columns to be aggregated. All checkins for one attendance share
+			# the same shift, so Min/Max preserve the exact values.
 			Min(checkin.shift_start).as_("shift_start"),
 			Min(checkin.shift_end).as_("shift_end"),
 			Min(checkin.shift_actual_start).as_("shift_actual_start"),
